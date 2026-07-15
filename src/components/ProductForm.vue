@@ -103,7 +103,33 @@
           placeholder="发票号、序列号、保修卡号等"
           v-model="form.note"
           rows="3"
+          maxlength="500"
         ></textarea>
+        <div v-if="form.note.length > 0" class="form-hint">{{ form.note.length }}/500</div>
+      </div>
+
+      <!-- Attachments -->
+      <div class="form-group">
+        <label class="form-label">附件</label>
+        <div class="attachment-grid">
+          <div
+            v-for="(att, idx) in form.attachments"
+            :key="idx"
+            class="attachment-item"
+            @click="removeAttachment(idx)"
+          >
+            <span v-if="att.fileType === 'image'">🖼️</span>
+            <span v-else>📄</span>
+          </div>
+          <div
+            v-if="form.attachments.length < 9"
+            class="attachment-item attachment-add"
+            @click="addAttachment"
+          >
+            +
+          </div>
+        </div>
+        <div class="form-hint">最多 9 张，点击已有附件可删除</div>
       </div>
 
       <!-- Delete Button (Edit Mode) -->
@@ -118,7 +144,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, inject } from 'vue'
-import { showAddForm, editingProduct, categories, addProduct, updateProduct } from '../store'
+import { showAddForm, editingProduct, categories, addProduct, updateProduct, showToast } from '../store'
+import type { Attachment } from '../types'
 
 const deletingProduct = inject<any>('deletingProduct')
 
@@ -134,6 +161,7 @@ const form = ref({
   channel: '',
   warrantyType: '',
   note: '',
+  attachments: [] as Attachment[],
 })
 
 const errors = ref({
@@ -155,6 +183,7 @@ onMounted(() => {
       channel: editingProduct.value.channel,
       warrantyType: editingProduct.value.warrantyType,
       note: editingProduct.value.note,
+      attachments: editingProduct.value.attachments || [],
     }
   } else {
     const today = new Date().toISOString().split('T')[0]
@@ -168,6 +197,9 @@ function validate(): boolean {
 
   if (!form.value.name.trim()) {
     errors.value.name = '请输入产品名称'
+    valid = false
+  } else if (form.value.name.length > 50) {
+    errors.value.name = '产品名称不能超过50个字符'
     valid = false
   }
   if (!form.value.categoryId) {
@@ -214,6 +246,7 @@ function saveForm() {
       channel: form.value.channel,
       warrantyType: form.value.warrantyType,
       note: form.value.note,
+      attachments: form.value.attachments,
     })
   } else {
     addProduct({
@@ -226,7 +259,7 @@ function saveForm() {
       channel: form.value.channel,
       warrantyType: form.value.warrantyType,
       note: form.value.note,
-      attachments: [],
+      attachments: form.value.attachments,
     })
   }
 
@@ -242,6 +275,25 @@ function handleDelete() {
   if (editingProduct.value) {
     deletingProduct.value = editingProduct.value
   }
+}
+
+function addAttachment() {
+  // In a real app, this would open a file picker or camera
+  // For now, create a placeholder attachment
+  const id = 'att-' + Date.now()
+  form.value.attachments.push({
+    id,
+    productId: editingProduct.value?.id || '',
+    fileUrl: '',
+    fileType: 'image',
+    createdAt: new Date().toISOString(),
+  })
+  showToast('附件已添加（演示模式）', 'info')
+}
+
+function removeAttachment(index: number) {
+  form.value.attachments.splice(index, 1)
+  showToast('附件已移除', 'info')
 }
 </script>
 

@@ -1,4 +1,4 @@
-<template>
+c<template>
   <div class="home-page">
     <!-- Search Bar -->
     <div class="search-bar">
@@ -176,11 +176,42 @@
         </div>
       </div>
 
+      <!-- Expired Products -->
+      <div v-if="expiredProducts.length > 0">
+        <div class="section-title">已过期（{{ expiredProducts.length }}）</div>
+        <div class="product-list">
+          <div
+            v-for="p in expiredProducts.slice(0, 5)"
+            :key="p.id"
+            class="product-card"
+            @click="openDetail(p)"
+          >
+            <div class="product-card-header">
+              <span class="product-icon">{{ getCategoryIcon(p.categoryId) }}</span>
+              <div class="product-info">
+                <div class="product-name">{{ p.name }}</div>
+                <div class="product-meta">购买价 ¥{{ formatMoney(p.price) }}</div>
+              </div>
+              <span class="tag tag-expired">{{ getStatusText(p.expiryDate) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Empty State -->
-      <div v-if="todayProducts.length === 0 && upcomingProducts.length === 0" class="empty-state">
+      <div v-if="todayProducts.length === 0 && upcomingProducts.length === 0 && expiredProducts.length === 0" class="empty-state">
         <div class="empty-icon">🎉</div>
         <div class="empty-title">暂无到期提醒</div>
         <div class="empty-desc">所有产品都在保修期内</div>
+        <button class="btn-primary" style="width: auto; padding: 10px 24px; margin-top: 8px;" @click="openAdd">+ 添加产品</button>
+      </div>
+
+      <!-- Voice Input Bar -->
+      <div class="voice-bar">
+        <div class="voice-input-wrapper" @click="handleVoiceInput">
+          <span class="voice-text">🎤 说出产品信息，快速添加...</span>
+          <button class="btn-voice" @click.stop="handleVoiceInput">🎙️</button>
+        </div>
       </div>
     </div>
   </div>
@@ -191,7 +222,8 @@ import { ref, computed, inject } from 'vue'
 import {
   activeProducts, expiredProducts, todayProducts, upcomingProducts,
   totalAssets, searchQuery, searchResults, recentSearches, clearRecentSearches,
-  currentTab, getCategoryById, addRecentSearch, showCalendarDetail, selectedDate
+  currentTab, getCategoryById, addRecentSearch, showCalendarDetail, selectedDate,
+  showAddForm, editingProduct, showToast
 } from '../store'
 import { getProductStatus, getDaysRemaining } from '../types'
 import type { Product } from '../types'
@@ -357,5 +389,15 @@ function formatMoney(amount: number): string {
 
 function filterByStatus() {
   currentTab.value = 'dashboard'
+}
+
+function openAdd() {
+  editingProduct.value = null
+  showAddForm.value = true
+}
+
+function handleVoiceInput() {
+  showToast('语音输入功能开发中', 'info')
+  openAdd()
 }
 </script>

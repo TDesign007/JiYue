@@ -120,6 +120,7 @@ export function saveData() {
     dndEnd: dndEnd.value,
     currentTheme: currentTheme.value,
     customTheme: customTheme.value,
+    recentSearches: recentSearches.value,
   })
 }
 
@@ -129,7 +130,7 @@ export function addProduct(product: Omit<Product, 'id' | 'status' | 'createdAt' 
   const now = new Date().toISOString()
   products.value.unshift({
     ...product,
-    id: 'prod-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+    id: 'prod-' + Date.now() + '-' + Math.random().toString(36).substring(2, 11),
     status: 'active',
     createdAt: now,
     updatedAt: now,
@@ -255,4 +256,3 @@ export function applyTemplate(template: Template) {
   showToast(`已添加 ${template.products.length} 个产品`)
 }
 
-export const searchHistory = ref<string[]>(saved?.searchHistory || [])

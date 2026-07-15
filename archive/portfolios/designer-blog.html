@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ONTO — Work</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Reset ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0a;
+      --bg-card: #111111;
+      --text-primary: #f0f0f0;
+      --text-secondary: #888888;
+      --text-tertiary: #555555;
+      --accent: #ffffff;
+      --badge-bg: #ff4d00;
+      --badge-text: #ffffff;
+      --border: rgba(255, 255, 255, 0.08);
+      --glass-bg: rgba(10, 10, 10, 0.8);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      background: var(--bg);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.15) transparent;
+    }
+
+    html::-webkit-scrollbar { width: 6px; }
+    html::-webkit-scrollbar-track { background: transparent; }
+    html::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+    body {
+      font-family: var(--font);
+      color: var(--text-primary);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      padding-bottom: 72px;
+      cursor: none;
+    }
+
+    ::selection { background: rgba(255, 255, 255, 0.15); color: #fff; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ===== Custom Cursor ===== */
+    .cursor-dot {
+      position: fixed;
+      top: 0; left: 0;
+      width: 8px; height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s var(--ease-out), height 0.3s var(--ease-out), background 0.3s, opacity 0.3s;
+      mix-blend-mode: difference;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 40px; height: 40px;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.4s var(--ease-out), height 0.4s var(--ease-out), border-color 0.3s, opacity 0.3s;
+    }
+
+    .cursor-dot.hover {
+      width: 60px; height: 60px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .cursor-ring.hover {
+      width: 80px; height: 80px;
+      border-color: rgba(255,255,255,0.6);
+    }
+
+    .cursor-dot.click {
+      transform: translate(-50%, -50%) scale(0.6);
+    }
+
+    .cursor-ring.click {
+      transform: translate(-50%, -50%) scale(1.2);
+      opacity: 0;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+      background: rgba(10, 10, 10, 0.6);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border-bottom: 0.5px solid var(--border);
+      transition: background 0.5s var(--ease), height 0.5s var(--ease), padding 0.5s var(--ease);
+    }
+
+    .header.scrolled {
+      background: rgba(10, 10, 10, 0.92);
+      height: 60px;
+    }
+
+    .header-logo {
+      font-size: 20px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: #fff;
+      transition: transform 0.4s var(--ease-out);
+    }
+
+    .header-logo:hover { transform: scale(1.05); }
+
+    .header-nav { display: flex; gap: 32px; align-items: center; }
+
+    .header-nav a {
+      font-size: 13px; font-weight: 400;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .header-nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: #fff;
+      transition: width 0.4s var(--ease-out);
+    }
+
+    .header-nav a:hover { color: #fff; }
+    .header-nav a:hover::after { width: 100%; }
+    .header-nav a.active { color: #fff; }
+    .header-nav a.active::after { width: 100%; }
+
+    /* ===== Page Loader ===== */
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 10000;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.6s var(--ease), visibility 0.6s;
+    }
+
+    .page-loader.hidden {
+      opacity: 0; visibility: hidden;
+    }
+
+    .loader-text {
+      font-size: 24px; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .loader-text span {
+      display: inline-block;
+      animation: loaderReveal 0.6s var(--ease-out) forwards;
+      opacity: 0; transform: translateY(100%);
+    }
+
+    @keyframes loaderReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      padding: 180px 48px 100px;
+      max-width: 1400px; margin: 0 auto;
+      position: relative;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    .hero-image {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      z-index: -1;
+    }
+
+    .hero-image img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .hero-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(10,10,10,0.4) 0%,
+        rgba(10,10,10,0.7) 50%,
+        rgba(10,10,10,0.95) 100%
+      );
+    }
+
+    .hero-overline {
+      font-size: 12px; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 20px;
+      opacity: 0; transform: translateY(24px);
+      animation: fadeUp 0.8s var(--ease-out) 0.8s forwards;
+    }
+
+    .hero-title {
+      font-size: clamp(48px, 7vw, 88px);
+      font-weight: 500; line-height: 1.0;
+      letter-spacing: -0.035em;
+      color: #fff;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .hero-title .line {
+      display: block;
+      opacity: 0;
+      transform: translateY(100%);
+      animation: lineReveal 1s var(--ease-out-expo) forwards;
+    }
+
+    .hero-title .line:nth-child(1) { animation-delay: 0.9s; }
+    .hero-title .line:nth-child(2) { animation-delay: 1.05s; }
+
+    @keyframes lineReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-subtitle {
+      font-size: 18px; font-weight: 300;
+      color: var(--text-secondary);
+      max-width: 520px; line-height: 1.6;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp 0.8s var(--ease-out) 1.2s forwards;
+    }
+
+    .hero-divider {
+      width: 100%; height: 0.5px;
+      background: var(--border);
+      margin-top: 80px;
+      opacity: 0;
+      animation: fadeIn 1s var(--ease-out) 1.4s forwards;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    /* ===== Selected Works Label ===== */
+    .works-label {
+      padding: 60px 48px 40px;
+      max-width: 1400px; margin: 0 auto;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    }
+
+    .works-label.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    .works-label-text {
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== Project Grid ===== */
+    .projects-grid {
+      max-width: 1400px; margin: 0 auto;
+      padding: 0 48px 80px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .project-card {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      cursor: none;
+      background: var(--bg-card);
+      opacity: 0;
+      transform: translateY(60px);
+      transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+    }
+
+    .project-card.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    .project-card:hover .project-img {
+      transform: scale(1.06);
+    }
+
+    .project-card:hover .project-overlay {
+      opacity: 1;
+    }
+
+    .project-card:hover .project-arrow {
+      opacity: 1; transform: translate(0, 0);
+    }
+
+    .project-card:hover .project-title {
+      transform: translateY(-2px);
+    }
+
+    .project-card:hover .project-desc {
+      transform: translateY(-2px);
+    }
+
+    .project-card:hover .project-tag {
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .project-img-wrap {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+
+    .project-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.8s var(--ease-out-expo);
+    }
+
+    .project-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(0,0,0,0) 0%,
+        rgba(0,0,0,0.02) 40%,
+        rgba(0,0,0,0.25) 100%
+      );
+      opacity: 0;
+      transition: opacity 0.6s var(--ease);
+      z-index: 1;
+    }
+
+    .project-badge {
+      position: absolute;
+      top: 16px; left: 16px;
+      padding: 4px 10px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      border-radius: var(--radius-sm);
+      z-index: 2;
+      transform: translateY(-4px);
+      opacity: 0;
+      animation: badgeIn 0.5s var(--ease-out) forwards;
+    }
+
+    .project-card.visible .project-badge {
+      animation: badgeIn 0.5s var(--ease-out) 0.3s forwards;
+    }
+
+    @keyframes badgeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .project-arrow {
+      position: absolute;
+      bottom: 16px; right: 16px;
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: translate(12px, 12px);
+      transition: all 0.5s var(--ease-out-expo);
+      z-index: 2;
+    }
+
+    .project-arrow svg {
+      width: 16px; height: 16px; color: #fff;
+      transition: transform 0.3s var(--ease-out);
+    }
+
+    .project-card:hover .project-arrow svg {
+      transform: translate(1px, -1px);
+    }
+
+    .project-info {
+      padding: 20px 24px 24px;
+    }
+
+    .project-title {
+      font-size: 28px; font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-bottom: 6px;
+      transition: transform 0.5s var(--ease-out);
+    }
+
+    .project-desc {
+      font-size: 14px; font-weight: 300;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.5;
+      transition: transform 0.5s var(--ease-out) 0.03s;
+    }
+
+    .project-tags {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+
+    .project-tag {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-tertiary);
+      padding: 4px 10px;
+      border: 0.5px solid var(--border);
+      border-radius: 100px;
+      transition: border-color 0.4s var(--ease), color 0.4s var(--ease);
+    }
+
+    .project-card:hover .project-tag {
+      color: var(--text-secondary);
+    }
+
+    /* ===== Venture Studio Section ===== */
+    .venture-section {
+      padding: 140px 48px;
+      text-align: center;
+      max-width: 1400px; margin: 0 auto;
+      border-top: 0.5px solid var(--border);
+    }
+
+    .venture-label {
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 20px;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    }
+
+    .venture-label.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    .venture-title {
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 500; line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: #fff;
+      margin-bottom: 20px;
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+    }
+
+    .venture-title.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    .venture-desc {
+      font-size: 17px; font-weight: 300;
+      color: var(--text-secondary);
+      max-width: 560px; margin: 0 auto 40px;
+      line-height: 1.6;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    }
+
+    .venture-desc.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    .venture-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px;
+      font-size: 14px; font-weight: 500;
+      color: #fff;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 100px;
+      cursor: none;
+      transition: all 0.4s var(--ease-out);
+      opacity: 0; transform: translateY(16px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .venture-btn.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    .venture-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s var(--ease-out-expo);
+      z-index: -1;
+      border-radius: 100px;
+    }
+
+    .venture-btn:hover {
+      color: #0a0a0a;
+      border-color: #fff;
+    }
+
+    .venture-btn:hover::before {
+      transform: scaleX(1);
+    }
+
+    .venture-btn svg {
+      transition: transform 0.4s var(--ease-out);
+    }
+
+    .venture-btn:hover svg {
+      transform: translate(3px, -3px);
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      padding: 40px 48px;
+      border-top: 0.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 1400px; margin: 0 auto;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    }
+
+    .footer.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    .footer-copy {
+      font-size: 12px; font-weight: 400;
+      color: var(--text-tertiary);
+    }
+
+    .footer-links {
+      display: flex; gap: 24px;
+    }
+
+    .footer-links a {
+      font-size: 12px; font-weight: 400;
+      color: var(--text-secondary);
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .footer-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 0.5px;
+      background: #fff;
+      transition: width 0.4s var(--ease-out);
+    }
+
+    .footer-links a:hover { color: #fff; }
+    .footer-links a:hover::after { width: 100%; }
+
+    /* ===== Bottom Navigation Bar ===== */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      height: 56px;
+      display: flex; align-items: center; justify-content: center; gap: 40px;
+      background: rgba(10, 10, 10, 0.75);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      border-top: 0.5px solid var(--border);
+    }
+
+    .bottom-nav a {
+      font-size: 12px; font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      transition: color 0.3s;
+      text-transform: uppercase;
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    .bottom-nav a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%; right: 50%;
+      height: 1px;
+      background: #fff;
+      transition: left 0.4s var(--ease-out), right 0.4s var(--ease-out);
+    }
+
+    .bottom-nav a:hover { color: #fff; }
+    .bottom-nav a:hover::after { left: 0; right: 0; }
+    .bottom-nav a.active { color: #fff; }
+    .bottom-nav a.active::after { left: 0; right: 0; }
+
+    .bottom-nav-sep {
+      width: 3px; height: 3px;
+      background: var(--text-tertiary);
+      border-radius: 50%;
+    }
+
+    /* ===== Parallax wrapper ===== */
+    .parallax-wrap {
+      will-change: transform;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .header { padding: 0 32px; }
+      .hero { padding: 150px 32px 80px; }
+      .works-label { padding: 40px 32px 24px; }
+      .projects-grid { padding: 0 32px 60px; gap: 20px; }
+      .venture-section { padding: 100px 32px; }
+      .footer { padding: 32px; }
+    }
+
+    @media (max-width: 768px) {
+      .header { padding: 0 20px; height: 60px; }
+      .header-nav { gap: 20px; }
+      .hero { padding: 120px 20px 60px; }
+      .works-label { padding: 32px 20px 20px; }
+      .projects-grid {
+        grid-template-columns: 1fr;
+        padding: 0 20px 40px; gap: 16px;
+      }
+      .project-title { font-size: 22px; }
+      .venture-section { padding: 80px 20px; }
+      .footer {
+        padding: 24px 20px;
+        flex-direction: column; gap: 16px; text-align: center;
+      }
+      .footer-links { gap: 16px; }
+      .bottom-nav { gap: 24px; height: 48px; }
+      .bottom-nav a { font-size: 11px; }
+
+      /* Hide custom cursor on touch devices */
+      .cursor-dot, .cursor-ring { display: none; }
+      body { cursor: auto; }
+      .project-card, .venture-btn { cursor: pointer; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title { font-size: 36px; }
+      .hero-subtitle { font-size: 16px; }
+      .project-info { padding: 16px 18px 20px; }
+      .venture-title { font-size: 28px; }
+    }
+
+    /* ===== Smooth scroll anchor offset ===== */
+    section[id] {
+      scroll-margin-top: 80px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page Loader -->
+  <div class="page-loader" id="pageLoader">
+    <div class="loader-text">
+      <span style="animation-delay: 0s">O</span><span style="animation-delay: 0.04s">N</span><span style="animation-delay: 0.08s">T</span><span style="animation-delay: 0.12s">O</span>
+    </div>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <a href="#" class="header-logo" data-hover>ONTO</a>
+    <nav class="header-nav">
+      <a href="#" class="active" data-hover>Work</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="hero-image">
+      <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1600&q=80" alt="Hero" id="heroImg">
+    </div>
+    <div class="parallax-wrap" data-speed="0.15">
+      <p class="hero-overline">ONTO — Work</p>
+    </div>
+    <h1 class="hero-title" id="heroTitle">
+      <span class="line">The Founder</span>
+      <span class="line">Studio</span>
+    </h1>
+    <div class="parallax-wrap" data-speed="0.08">
+      <p class="hero-subtitle">We partner with visionary founders and teams to build game-changing products.</p>
+    </div>
+    <div class="hero-divider"></div>
+  </section>
+
+  <!-- Selected Works Label -->
+  <div class="works-label" data-reveal>
+    <span class="works-label-text">Selected Works</span>
+  </div>
+
+  <!-- Project Grid -->
+  <div class="projects-grid">
+
+    <a href="#" class="project-card" data-hover>
+      <div class="project-img-wrap">
+        <img class="project-img" src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=800&q=80" alt="Select" loading="lazy">
+        <div class="project-overlay"></div>
+        <span class="project-badge">New</span>
+        <div class="project-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+        </div>
+      </div>
+      <div class="project-info">
+        <h2 class="project-title">Select</h2>
+        <p class="project-desc">The card built around you</p>
+        <div class="project-tags">
+          <span class="project-tag">Brand Identity</span>
+          <span class="project-tag">Product</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="project-card" data-hover>
+      <div class="project-img-wrap">
+        <img class="project-img" src="https://images.unsplash.com/photo-1633419461186-7d7a540f0815?w=800&q=80" alt="Microsoft" loading="lazy">
+        <div class="project-overlay"></div>
+        <span class="project-badge">New</span>
+        <div class="project-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+        </div>
+      </div>
+      <div class="project-info">
+        <h2 class="project-title">Microsoft</h2>
+        <p class="project-desc">Art Direction, CGI, Graphic Design, Illustration</p>
+        <div class="project-tags">
+          <span class="project-tag">Art Direction</span>
+          <span class="project-tag">CGI</span>
+          <span class="project-tag">Illustration</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="project-card" data-hover>
+      <div class="project-img-wrap">
+        <img class="project-img" src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=800&q=80" alt="Vault" loading="lazy">
+        <div class="project-overlay"></div>
+        <span class="project-badge">New</span>
+        <div class="project-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+        </div>
+      </div>
+      <div class="project-info">
+        <h2 class="project-title">Vault</h2>
+        <p class="project-desc">Building new platform for valuables.</p>
+        <div class="project-tags">
+          <span class="project-tag">Brand</span>
+          <span class="project-tag">Site</span>
+          <span class="project-tag">App</span>
+          <span class="project-tag">Motion</span>
+          <span class="project-tag">3D</span>
+          <span class="project-tag">Engineering</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="project-card" data-hover>
+      <div class="project-img-wrap">
+        <img class="project-img" src="https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800&q=80" alt="Openstore" loading="lazy">
+        <div class="project-overlay"></div>
+        <div class="project-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+        </div>
+      </div>
+      <div class="project-info">
+        <h2 class="project-title">Openstore</h2>
+        <p class="project-desc">Art Direction, CGI, Graphic Design, Illustration</p>
+        <div class="project-tags">
+          <span class="project-tag">Art Direction</span>
+          <span class="project-tag">CGI</span>
+          <span class="project-tag">Graphic Design</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="project-card" data-hover>
+      <div class="project-img-wrap">
+        <img class="project-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80" alt="Science" loading="lazy">
+        <div class="project-overlay"></div>
+        <div class="project-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+        </div>
+      </div>
+      <div class="project-info">
+        <h2 class="project-title">Science</h2>
+        <p class="project-desc">Art Direction, CGI, Graphic Design, Illustration</p>
+        <div class="project-tags">
+          <span class="project-tag">Art Direction</span>
+          <span class="project-tag">CGI</span>
+          <span class="project-tag">Illustration</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="project-card" data-hover>
+      <div class="project-img-wrap">
+        <img class="project-img" src="https://images.unsplash.com/photo-1490750967868-88aa4f44baee?w=800&q=80" alt="Floral" loading="lazy">
+        <div class="project-overlay"></div>
+        <div class="project-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+        </div>
+      </div>
+      <div class="project-info">
+        <h2 class="project-title">Floral</h2>
+        <p class="project-desc">Art Direction, CGI, Graphic Design, Illustration</p>
+        <div class="project-tags">
+          <span class="project-tag">Art Direction</span>
+          <span class="project-tag">CGI</span>
+          <span class="project-tag">Graphic Design</span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- Venture Studio Section -->
+  <section class="venture-section">
+    <p class="venture-label" data-reveal>Venture Studio</p>
+    <h2 class="venture-title" data-reveal>We are a full-service<br>venture studio</h2>
+    <p class="venture-desc" data-reveal>Founders trust us to create products that become verbs. Let's build something extraordinary together.</p>
+    <a href="mailto:noa@studio-onto.com" class="venture-btn" data-reveal data-hover>
+      Get in touch
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+    </a>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer" data-reveal>
+    <span class="footer-copy">&copy; 2024 Onto Creative Studio</span>
+    <div class="footer-links">
+      <a href="mailto:noa@studio-onto.com" data-hover>Email</a>
+      <a href="#" data-hover>Instagram</a>
+      <a href="#" data-hover>X</a>
+    </div>
+  </footer>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <a href="#" class="active" data-hover>Work</a>
+    <span class="bottom-nav-sep"></span>
+    <a href="#" data-hover>Home</a>
+    <span class="bottom-nav-sep"></span>
+    <a href="#" data-hover>Next Project</a>
+  </nav>
+
+  <script>
+    // ===== Page Loader =====
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('pageLoader').classList.add('hidden');
+      }, 800);
+    });
+
+    // ===== Custom Cursor =====
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0;
+    let dotX = 0, dotY = 0;
+    let ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function animateCursor() {
+      // Dot follows mouse closely (fast lerp)
+      dotX += (mouseX - dotX) * 0.2;
+      dotY += (mouseY - dotY) * 0.2;
+      dot.style.left = dotX + 'px';
+      dot.style.top = dotY + 'px';
+
+      // Ring follows with delay (slow lerp)
+      ringX += (mouseX - ringX) * 0.08;
+      ringY += (mouseY - ringY) * 0.08;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Hover effect on interactive elements
+    document.querySelectorAll('[data-hover], a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        dot.classList.add('hover');
+        ring.classList.add('hover');
+      });
+      el.addEventListener('mouseleave', () => {
+        dot.classList.remove('hover');
+        ring.classList.remove('hover');
+      });
+    });
+
+    // Click animation
+    document.addEventListener('mousedown', () => {
+      dot.classList.add('click');
+      ring.classList.add('click');
+    });
+    document.addEventListener('mouseup', () => {
+      dot.classList.remove('click');
+      ring.classList.remove('click');
+    });
+
+    // ===== Header Scroll Effect =====
+    const header = document.getElementById('header');
+    let lastScrollY = 0;
+
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+      if (scrollY > 60) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+      lastScrollY = scrollY;
+    }, { passive: true });
+
+    // ===== Scroll Reveal (IntersectionObserver) =====
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -60px 0px'
+    });
+
+    // Observe project cards with stagger
+    document.querySelectorAll('.project-card').forEach((card, idx) => {
+      card.style.transitionDelay = `${(idx % 2) * 0.15}s`;
+      revealObserver.observe(card);
+    });
+
+    // Observe other reveal elements
+    document.querySelectorAll('[data-reveal], .works-label, .venture-label, .venture-title, .venture-desc, .venture-btn, .footer').forEach(el => {
+      revealObserver.observe(el);
+    });
+
+    // ===== Parallax on Scroll (non-hero elements) =====
+    const parallaxElements = document.querySelectorAll('.parallax-wrap:not(.hero .parallax-wrap)');
+
+    function updateParallax() {
+      const scrollY = window.scrollY;
+      parallaxElements.forEach(el => {
+        const speed = parseFloat(el.dataset.speed) || 0.1;
+        const rect = el.getBoundingClientRect();
+        const centerY = rect.top + rect.height / 2;
+        const offset = (centerY - window.innerHeight / 2) * speed;
+        el.style.transform = `translateY(${offset}px)`;
+      });
+      requestAnimationFrame(updateParallax);
+    }
+    updateParallax();
+
+    // ===== Smooth Project Card Tilt on Mouse Move =====
+    document.querySelectorAll('.project-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -2;
+        const rotateY = ((x - centerX) / centerX) * 2;
+
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.01)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+        card.style.transition = 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s cubic-bezier(0.19, 1, 0.22, 1)';
+        setTimeout(() => {
+          card.style.transition = '';
+        }, 600);
+      });
+
+      card.addEventListener('mouseenter', () => {
+        card.style.transition = 'opacity 0.9s cubic-bezier(0.19, 1, 0.22, 1)';
+      });
+    });
+
+    // ===== Venture Button Magnetic Effect =====
+    document.querySelectorAll('.venture-btn').forEach(btn => {
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
+      });
+
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = 'translate(0, 0)';
+      });
+    });
+
+    // ===== Hero Zoom-In Effect on Scroll =====
+    const hero = document.getElementById('hero');
+    const heroTitle = document.getElementById('heroTitle');
+    const heroImg = document.getElementById('heroImg');
+
+    function updateHeroZoom() {
+      const scrollY = window.scrollY;
+      const heroHeight = hero ? hero.offsetHeight : 800;
+      const progress = Math.min(scrollY / heroHeight, 1);
+
+      // Image zoom: scale from 1 to 1.25 as you scroll through the hero
+      if (heroImg) {
+        const imgScale = 1 + progress * 0.25;
+        heroImg.style.transform = `scale(${imgScale})`;
+      }
+
+      // Hero content fades out and moves up
+      const contentOpacity = Math.max(0, 1 - progress * 1.8);
+      const contentTranslateY = progress * -80;
+      if (heroTitle) {
+        heroTitle.style.opacity = contentOpacity;
+        heroTitle.style.transform = `translateY(${contentTranslateY}px)`;
+      }
+
+      // Hero overline and subtitle also fade
+      const overline = hero.querySelector('.hero-overline');
+      const subtitle = hero.querySelector('.hero-subtitle');
+      const divider = hero.querySelector('.hero-divider');
+      if (overline) {
+        overline.style.opacity = contentOpacity;
+        overline.style.transform = `translateY(${contentTranslateY * 0.6}px)`;
+      }
+      if (subtitle) {
+        subtitle.style.opacity = contentOpacity;
+        subtitle.style.transform = `translateY(${contentTranslateY * 0.4}px)`;
+      }
+      if (divider) {
+        divider.style.opacity = contentOpacity;
+      }
+
+      requestAnimationFrame(updateHeroZoom);
+    }
+    updateHeroZoom();
+
+    // ===== Image Lazy Load with Fade In =====
+    const imgObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const img = entry.target;
+          img.style.opacity = '0';
+          img.style.transition = 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+          if (img.complete) {
+            img.style.opacity = '1';
+          } else {
+            img.addEventListener('load', () => {
+              img.style.opacity = '1';
+            });
+          }
+          imgObserver.unobserve(img);
+        }
+      });
+    }, { rootMargin: '200px' });
+
+    document.querySelectorAll('.project-img').forEach(img => {
+      imgObserver.observe(img);
+    });
+  </script>
+</body>
+</html>

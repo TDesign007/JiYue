@@ -79,7 +79,7 @@
         <div class="settings-item" @click="exportData">
           <span class="settings-icon">📤</span>
           <div class="settings-content">
-            <div class="settings-label">导出数据（Excel）</div>
+            <div class="settings-label">导出数据（JSON）</div>
           </div>
           <span class="settings-arrow">›</span>
         </div>

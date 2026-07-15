@@ -17,9 +17,10 @@ export interface Product {
 
 export interface Attachment {
   id: string
-  url: string
-  type: 'image'
-  name: string
+  productId: string
+  fileUrl: string
+  fileType: 'image' | 'document'
+  createdAt: string
 }
 
 export interface Category {

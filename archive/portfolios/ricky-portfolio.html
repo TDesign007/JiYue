@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ricky Zhang — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Playpen+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #f7f7f4;
+      --bg-card: #ffffff;
+      --bg-warm: #f0efe8;
+      --text-primary: #1a1a1a;
+      --text-secondary: #6b6b6b;
+      --text-tertiary: #999999;
+      --accent: #008138;
+      --accent-light: #00c7581a;
+      --border: #e5e5e0;
+      --border-dark: #d0d0c8;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+      --shadow-xl: 0 20px 60px rgba(0,0,0,0.15);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-hand: 'Playpen Sans', cursive;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      color: var(--text-primary);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection { background: rgba(0, 129, 56, 0.15); }
+    a { color: inherit; text-decoration: none; }
+
+    /* ===== Canvas Container ===== */
+    .canvas-container {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    .canvas-container:active { cursor: grabbing; }
+
+    .canvas {
+      position: absolute;
+      width: 4000px; height: 3000px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* ===== Card Base ===== */
+    .card {
+      position: absolute;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease-spring);
+      user-select: none;
+      will-change: transform;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: scale(1.02) !important;
+    }
+
+    .card.dragging {
+      box-shadow: var(--shadow-xl);
+      z-index: 1000 !important;
+      cursor: grabbing;
+    }
+
+    .card-inner {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+    }
+
+    /* ===== Cover Card ===== */
+    .card-cover {
+      width: 520px; height: 340px;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 32px;
+    }
+
+    .card-cover .cover-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .card-cover h1 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .card-cover p {
+      font-size: 16px;
+      color: rgba(255,255,255,0.7);
+      font-weight: 400;
+    }
+
+    /* ===== Project Card ===== */
+    .card-project {
+      width: 320px;
+      overflow: hidden;
+    }
+
+    .card-project .project-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: #e8e8e4;
+      transition: transform 0.5s var(--ease-out);
+    }
+
+    .card-project:hover .project-img {
+      transform: scale(1.05);
+    }
+
+    .card-project .project-info {
+      padding: 16px 20px 20px;
+    }
+
+    .card-project .project-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .card-project .project-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .card-project .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .card-project .project-tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 100px;
+      background: var(--bg-warm);
+      color: var(--text-secondary);
+    }
+
+    /* ===== About Card ===== */
+    .card-about {
+      width: 360px;
+      padding: 28px;
+    }
+
+    .card-about .about-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-about .about-avatar {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #008138, #00c758);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .card-about .about-name {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .card-about .about-role {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .card-about .about-bio {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ===== Resume Card ===== */
+    .card-resume {
+      width: 280px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .card-resume .resume-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--radius-md);
+      background: #1447e61a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+
+    .card-resume .resume-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .card-resume .resume-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* ===== Email Card ===== */
+    .card-email {
+      width: 300px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card-email .email-icon {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: #0081381a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .card-email .email-text {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .card-email .email-hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== Socials Card ===== */
+    .card-socials {
+      width: 260px;
+      padding: 20px 24px;
+    }
+
+    .card-socials .socials-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+      margin-bottom: 12px;
+    }
+
+    .card-socials .socials-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-socials .social-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background 0.2s;
+    }
+
+    .card-socials .social-link:hover {
+      background: var(--bg-warm);
+    }
+
+    .card-socials .social-link svg {
+      width: 18px; height: 18px;
+      color: var(--text-secondary);
+    }
+
+    /* ===== Sticky Note ===== */
+    .card-sticky {
+      width: 200px;
+      padding: 20px;
+      background: #fff9c4;
+      border: 1px solid #f0e68c;
+      transform: rotate(-2deg);
+      font-family: var(--font-hand);
+    }
+
+    .card-sticky .sticky-text {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #5d4e37;
+    }
+
+    /* ===== Profile Pic Card ===== */
+    .card-profile {
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--bg-card);
+    }
+
+    .card-profile img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    /* ===== Fun Project Card ===== */
+    .card-fun {
+      width: 240px;
+      overflow: hidden;
+    }
+
+    .card-fun .fun-img {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      background: #e8e8e4;
+    }
+
+    .card-fun .fun-info {
+      padding: 14px 16px 18px;
+    }
+
+    .card-fun .fun-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .card-fun .fun-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s var(--ease), visibility 0.3s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: #fff;
+      border-radius: var(--radius-xl);
+      max-width: 700px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-xl);
+      transform: scale(0.92) translateY(20px);
+      transition: transform 0.4s var(--ease-out);
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      padding: 24px 28px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    .modal-header h2 {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-warm);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      color: var(--text-secondary);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .modal-close:hover {
+      background: #e5e5e0;
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 28px;
+    }
+
+    .modal-body h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .modal-body p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .modal-body .experience-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-body .experience-item:last-child {
+      border-bottom: none;
+    }
+
+    .modal-body .exp-year {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      min-width: 80px;
+    }
+
+    .modal-body .exp-content h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .modal-body .exp-content p {
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    /* ===== Bottom Bar ===== */
+    .bottom-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 8px 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .bottom-bar .zoom-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .bottom-bar button {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      color: var(--text-primary);
+      transition: background 0.2s;
+    }
+
+    .bottom-bar button:hover {
+      background: var(--bg-warm);
+    }
+
+    .bottom-bar .divider {
+      width: 1px; height: 20px;
+      background: var(--border);
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      z-index: 3000;
+      background: var(--text-primary);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.4s var(--ease-out);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== Mobile Responsive ===== */
+    @media (max-width: 768px) {
+      .card { transform: scale(0.7) !important; }
+      .card:hover { transform: scale(0.72) !important; }
+      .card-cover { width: 340px; height: 220px; padding: 20px; }
+      .card-cover h1 { font-size: 24px; }
+      .card-project { width: 240px; }
+      .card-about { width: 280px; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas Container -->
+  <div class="canvas-container" id="canvasContainer">
+    <div class="canvas" id="canvas">
+
+      <!-- Cover Card -->
+      <div class="card card-cover" style="left: 200px; top: 120px;" data-kind="cover">
+        <div class="cover-icon">👋</div>
+        <h1>Ricky Zhang</h1>
+        <p>Design Engineer & Product Designer</p>
+      </div>
+
+      <!-- Profile Pic -->
+      <div class="card card-profile" style="left: 760px; top: 140px;" data-kind="profile">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80" alt="Ricky">
+      </div>
+
+      <!-- About Card -->
+      <div class="card card-about" style="left: 180px; top: 520px;" data-kind="about" data-modal="about">
+        <div class="about-header">
+          <div class="about-avatar">R</div>
+          <div>
+            <div class="about-name">Ricky Zhang</div>
+            <div class="about-role">Design Engineer</div>
+          </div>
+        </div>
+        <p class="about-bio">I design and build digital products. Passionate about design systems, interaction design, and the intersection of AI and design.</p>
+      </div>
+
+      <!-- Resume Card -->
+      <div class="card card-resume" style="left: 580px; top: 520px;" data-kind="resume" data-modal="resume">
+        <div class="resume-icon">📄</div>
+        <div>
+          <div class="resume-title">Resume</div>
+          <div class="resume-sub">View my experience</div>
+        </div>
+      </div>
+
+      <!-- Email Card -->
+      <div class="card card-email" style="left: 580px; top: 640px;" data-kind="email" id="emailCard">
+        <div class="email-icon">✉️</div>
+        <div>
+          <div class="email-text">ricky@example.com</div>
+          <div class="email-hint">Click to copy</div>
+        </div>
+      </div>
+
+      <!-- Socials Card -->
+      <div class="card card-socials" style="left: 920px; top: 520px;" data-kind="socials">
+        <div class="socials-title">Connect</div>
+        <div class="socials-links">
+          <a href="#" class="social-link" data-hover>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            LinkedIn
+          </a>
+          <a href="#" class="social-link" data-hover>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+          <a href="#" class="social-link" data-hover>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+            Twitter
+          </a>
+        </div>
+      </div>
+
+      <!-- Sticky Note -->
+      <div class="card card-sticky" style="left: 1220px; top: 160px; transform: rotate(-2deg);" data-kind="sticky">
+        <p class="sticky-text">Remember to ship fast and iterate! 🚀</p>
+      </div>
+
+      <!-- Project Cards -->
+      <div class="card card-project" style="left: 200px; top: 900px;" data-kind="project">
+        <img class="project-img" src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80" alt="Design System">
+        <div class="project-info">
+          <div class="project-title">Design for Scale</div>
+          <div class="project-desc">Redesigned UI for larger data volumes and improved system performance.</div>
+          <div class="project-tags">
+            <span class="project-tag">Design System</span>
+            <span class="project-tag">Product</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-project" style="left: 560px; top: 900px;" data-kind="project">
+        <img class="project-img" src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&q=80" alt="DesignX">
+        <div class="project-info">
+          <div class="project-title">DesignX x Intuit</div>
+          <div class="project-desc">Exploring AI x design system for next-gen financial products.</div>
+          <div class="project-tags">
+            <span class="project-tag">AI</span>
+            <span class="project-tag">Fintech</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-project" style="left: 920px; top: 900px;" data-kind="project">
+        <img class="project-img" src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80" alt="Dashboard">
+        <div class="project-info">
+          <div class="project-title">Dashboard Support Form</div>
+          <div class="project-desc">Redesigned securities widget for better data visualization.</div>
+          <div class="project-tags">
+            <span class="project-tag">Dashboard</span>
+            <span class="project-tag">Data Viz</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-project" style="left: 200px; top: 1340px;" data-kind="project">
+        <img class="project-img" src="https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=600&q=80" alt="App Redesign">
+        <div class="project-info">
+          <div class="project-title">App Redesign</div>
+          <div class="project-desc">Complete mobile app redesign with new interaction patterns.</div>
+          <div class="project-tags">
+            <span class="project-tag">Mobile</span>
+            <span class="project-tag">UX</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-project" style="left: 560px; top: 1340px;" data-kind="project">
+        <img class="project-img" src="https://images.unsplash.com/photo-1545235617-7a424c1a60cc?w=600&q=80" alt="AI Design">
+        <div class="project-info">
+          <div class="project-title">Exploring AI x Design</div>
+          <div class="project-desc">How AI can enhance the design workflow and creative process.</div>
+          <div class="project-tags">
+            <span class="project-tag">AI</span>
+            <span class="project-tag">Research</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fun Project Cards -->
+      <div class="card card-fun" style="left: 1300px; top: 400px;" data-kind="fun">
+        <img class="fun-img" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&q=80" alt="Fun 1">
+        <div class="fun-info">
+          <div class="fun-title">3D Exploration</div>
+          <div class="fun-desc">Playing with WebGL and Three.js</div>
+        </div>
+      </div>
+
+      <div class="card card-fun" style="left: 1300px; top: 620px;" data-kind="fun">
+        <img class="fun-img" src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400&q=80" alt="Fun 2">
+        <div class="fun-info">
+          <div class="fun-title">Generative Art</div>
+          <div class="fun-desc">Creative coding experiments</div>
+        </div>
+      </div>
+
+      <!-- Second Sticky Note -->
+      <div class="card card-sticky" style="left: 920px; top: 1340px; transform: rotate(3deg);" data-kind="sticky">
+        <p class="sticky-text">Design is not just what it looks like. Design is how it works. — Steve Jobs</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="bottom-bar">
+    <button id="zoomOut" title="Zoom Out">−</button>
+    <span class="zoom-label" id="zoomLabel">100%</span>
+    <button id="zoomIn" title="Zoom In">+</button>
+    <div class="divider"></div>
+    <button id="zoomFit" title="Fit to Screen">⊞</button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- About Modal -->
+  <div class="modal-overlay" id="aboutModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>About</h2>
+        <button class="modal-close" onclick="closeModal('aboutModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Hi, I'm Ricky Zhang — a Design Engineer passionate about creating beautiful, functional digital products. I bridge the gap between design and engineering, crafting pixel-perfect interfaces with clean, maintainable code.</p>
+
+        <h3>Experience</h3>
+        <div class="experience-item">
+          <span class="exp-year">2023–Now</span>
+          <div class="exp-content">
+            <h4>Design Engineer</h4>
+            <p>Building design systems and interactive prototypes at a fintech startup.</p>
+          </div>
+        </div>
+        <div class="experience-item">
+          <span class="exp-year">2021–2023</span>
+          <div class="exp-content">
+            <h4>Product Designer</h4>
+            <p>Designed enterprise dashboards and data visualization tools.</p>
+          </div>
+        </div>
+        <div class="experience-item">
+          <span class="exp-year">2019–2021</span>
+          <div class="exp-content">
+            <h4>UX Designer</h4>
+            <p>Created user-centered designs for mobile and web applications.</p>
+          </div>
+        </div>
+
+        <h3>Skills</h3>
+        <p>Figma, React, TypeScript, Tailwind CSS, Framer Motion, Three.js, Design Systems, Interaction Design, Prototyping, User Research</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resume Modal -->
+  <div class="modal-overlay" id="resumeModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Resume</h2>
+        <button class="modal-close" onclick="closeModal('resumeModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <h3>Ricky Zhang</h3>
+        <p>Design Engineer based in San Francisco. Focused on design systems, interaction design, and building tools that empower designers and developers.</p>
+
+        <h3>Education</h3>
+        <div class="experience-item">
+          <span class="exp-year">2015–2019</span>
+          <div class="exp-content">
+            <h4>B.S. in Cognitive Science</h4>
+            <p>University of California — HCI concentration</p>
+          </div>
+        </div>
+
+        <h3>Work Experience</h3>
+        <div class="experience-item">
+          <span class="exp-year">2023–Now</span>
+          <div class="exp-content">
+            <h4>Design Engineer @ Fintech Co.</h4>
+            <p>Building internal design tools, component libraries, and prototyping new product features.</p>
+          </div>
+        </div>
+        <div class="experience-item">
+          <span class="exp-year">2021–2023</span>
+          <div class="exp-content">
+            <h4>Product Designer @ DataViz Inc.</h4>
+            <p>Led redesign of analytics dashboard, improving user task completion by 40%.</p>
+          </div>
+        </div>
+        <div class="experience-item">
+          <span class="exp-year">2019–2021</span>
+          <div class="exp-content">
+            <h4>UX Designer @ Mobile Studio</h4>
+            <p>Designed mobile apps for iOS and Android with 500K+ combined downloads.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Canvas Pan & Zoom =====
+    const canvas = document.getElementById('canvas');
+    const container = document.getElementById('canvasContainer');
+    const zoomLabel = document.getElementById('zoomLabel');
+
+    let scale = 0.55;
+    let panX = -100;
+    let panY = -50;
+    let isPanning = false;
+    let startX, startY;
+
+    function updateCanvas() {
+      canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      zoomLabel.textContent = Math.round(scale * 100) + '%';
+    }
+
+    // Mouse wheel zoom
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? -0.05 : 0.05;
+      const newScale = Math.max(0.2, Math.min(2, scale + delta));
+
+      // Zoom toward cursor
+      const rect = container.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      panX = mouseX - (mouseX - panX) * (newScale / scale);
+      panY = mouseY - (mouseY - panY) * (newScale / scale);
+      scale = newScale;
+
+      updateCanvas();
+    }, { passive: false });
+
+    // Pan with mouse drag
+    container.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.card')) return;
+      isPanning = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      container.style.cursor = 'grabbing';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateCanvas();
+    });
+
+    document.addEventListener('mouseup', () => {
+      isPanning = false;
+      container.style.cursor = 'grab';
+    });
+
+    // Touch support
+    let lastTouchDist = 0;
+    let lastTouchX = 0;
+    let lastTouchY = 0;
+
+    container.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isPanning = true;
+        startX = e.touches[0].clientX - panX;
+        startY = e.touches[0].clientY - panY;
+      } else if (e.touches.length === 2) {
+        isPanning = false;
+        lastTouchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    }, { passive: true });
+
+    container.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 1 && isPanning) {
+        panX = e.touches[0].clientX - startX;
+        panY = e.touches[0].clientY - startY;
+        updateCanvas();
+      } else if (e.touches.length === 2) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const delta = (dist - lastTouchDist) * 0.003;
+        scale = Math.max(0.2, Math.min(2, scale + delta));
+        lastTouchDist = dist;
+        updateCanvas();
+      }
+    }, { passive: false });
+
+    container.addEventListener('touchend', () => { isPanning = false; });
+
+    // Zoom buttons
+    document.getElementById('zoomIn').addEventListener('click', () => {
+      scale = Math.min(2, scale + 0.1);
+      updateCanvas();
+    });
+
+    document.getElementById('zoomOut').addEventListener('click', () => {
+      scale = Math.max(0.2, scale - 0.1);
+      updateCanvas();
+    });
+
+    document.getElementById('zoomFit').addEventListener('click', () => {
+      scale = 0.55;
+      panX = -100;
+      panY = -50;
+      updateCanvas();
+    });
+
+    // ===== Card Dragging =====
+    let dragCard = null;
+    let dragOffsetX, dragOffsetY;
+    let dragStartX, dragStartY;
+    let hasMoved = false;
+
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        e.stopPropagation();
+
+        dragCard = card;
+        hasMoved = false;
+        const rect = card.getBoundingClientRect();
+        const canvasRect = canvas.getBoundingClientRect();
+
+        dragOffsetX = (e.clientX - canvasRect.left) / scale - card.offsetLeft;
+        dragOffsetY = (e.clientY - canvasRect.top) / scale - card.offsetTop;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+
+        card.classList.add('dragging');
+        card.style.zIndex = 999;
+      });
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!dragCard) return;
+
+      const dx = Math.abs(e.clientX - dragStartX);
+      const dy = Math.abs(e.clientY - dragStartY);
+      if (dx > 3 || dy > 3) hasMoved = true;
+
+      const canvasRect = canvas.getBoundingClientRect();
+      const x = (e.clientX - canvasRect.left) / scale - dragOffsetX;
+      const y = (e.clientY - canvasRect.top) / scale - dragOffsetY;
+
+      dragCard.style.left = x + 'px';
+      dragCard.style.top = y + 'px';
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (dragCard) {
+        dragCard.classList.remove('dragging');
+        dragCard.style.zIndex = '';
+        dragCard = null;
+      }
+    });
+
+    // ===== Card Click → Modal or Action =====
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (hasMoved) return;
+
+        const kind = card.dataset.kind;
+        const modal = card.dataset.modal;
+
+        if (modal === 'about') {
+          openModal('aboutModal');
+        } else if (modal === 'resume') {
+          openModal('resumeModal');
+        } else if (kind === 'email') {
+          navigator.clipboard.writeText('ricky@example.com').then(() => {
+            showToast('Email copied to clipboard');
+          });
+        }
+      });
+    });
+
+    // ===== Modal =====
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+        }
+      });
+    });
+
+    // Close modal on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.active').forEach(m => {
+          m.classList.remove('active');
+        });
+      }
+    });
+
+    // ===== Toast =====
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // ===== Initial Position =====
+    updateCanvas();
+  </script>
+</body>
+</html>

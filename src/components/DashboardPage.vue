@@ -175,6 +175,7 @@ const monthlyAvg = computed(() => {
 })
 
 const mostExpensive = computed(() => {
+  if (activeProducts.value.length === 0) return null
   return activeProducts.value.reduce((max, p) => (p.price > (max?.price || 0) ? p : max), activeProducts.value[0])
 })
 </script>
