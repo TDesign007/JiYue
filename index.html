@@ -2,12 +2,1452 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>保质期 - 质保会员管理系统</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta
+      name="description"
+      content="OYLA is a Berlin studio creating uncompromising handcrafted rings in oxidized silver, blackened bronze, and raw brass."
+    />
+    <title>OYLA — Handcrafted in Berlin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,300..700;1,300..700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --color-bg: #ffffff;
+        --color-primary-text: #000000;
+        --color-demoted-text: #000000;
+        --color-divider: #000000;
+        --color-accent: #a3111e;
+        --font-display: 'Instrument Serif', Georgia, serif;
+        --font-stack: 'Inter Tight', 'Inter', Arial, sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background: var(--color-bg);
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--color-bg);
+        color: var(--color-primary-text);
+        font-family: var(--font-stack);
+        font-weight: 400;
+        letter-spacing: 0;
+        overflow-x: clip;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body.drawer-open {
+        overflow: hidden;
+      }
+
+      button,
+      input {
+        color: inherit;
+        font: inherit;
+      }
+
+      button,
+      a {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      img,
+      video,
+      svg {
+        display: block;
+      }
+
+      .skip-link {
+        position: fixed;
+        top: 8px;
+        left: 8px;
+        z-index: 1000;
+        padding: 10px 16px;
+        background: #ffffff;
+        border: 1px solid #000000;
+        transform: translateY(-160%);
+        transition: transform 180ms ease;
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
+      .site-header {
+        position: fixed;
+        top: 32px;
+        right: 32px;
+        left: 32px;
+        z-index: 100;
+        display: flex;
+        height: 30px;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        transition: opacity 220ms ease;
+      }
+
+      .site-header.is-over-copy {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .site-header a,
+      .site-header button {
+        pointer-events: auto;
+      }
+
+      .logo-link {
+        display: grid;
+        width: 112px;
+        height: 60px;
+        place-items: center;
+        transition: opacity 180ms ease;
+      }
+
+      .logo-mark {
+        width: 112px;
+        height: 60px;
+        overflow: visible;
+        fill: var(--color-accent);
+      }
+
+      .header-nav,
+      .header-tools {
+        display: flex;
+        align-items: center;
+      }
+
+      .header-nav {
+        gap: 194px;
+      }
+
+      .header-tools {
+        gap: 50px;
+      }
+
+      .nav-link,
+      .bag-button {
+        display: grid;
+        min-height: 44px;
+        padding: 0;
+        place-items: center;
+        background: transparent;
+        color: var(--color-accent);
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1;
+        text-transform: uppercase;
+        transition: opacity 180ms ease;
+      }
+
+      .menu-button {
+        display: flex;
+        width: 44px;
+        height: 44px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 0;
+        background: transparent;
+        transition: opacity 180ms ease;
+      }
+
+      .menu-button span {
+        display: block;
+        width: 30px;
+        height: 2.2px;
+        background: var(--color-accent);
+        transform-origin: center;
+        transition: transform 240ms ease;
+      }
+
+      .menu-button[aria-expanded='true'] span:first-child {
+        transform: translateY(3.6px) rotate(45deg);
+      }
+
+      .menu-button[aria-expanded='true'] span:last-child {
+        transform: translateY(-3.6px) rotate(-45deg);
+      }
+
+      .logo-link:hover,
+      .nav-link:hover,
+      .bag-button:hover,
+      .menu-button:hover {
+        opacity: 0.7;
+      }
+
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 109;
+        background: rgba(0, 0, 0, 0.24);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 260ms ease;
+      }
+
+      .drawer-backdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .site-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 110;
+        display: flex;
+        width: min(440px, 100%);
+        height: 100dvh;
+        flex-direction: column;
+        padding: 40px 32px 32px;
+        background: #ffffff;
+        border-left: 1px solid #000000;
+        transform: translateX(101%);
+        transition: transform 360ms cubic-bezier(0.76, 0, 0.24, 1);
+      }
+
+      .site-drawer.is-open {
+        transform: translateX(0);
+      }
+
+      .drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #000000;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .drawer-close {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        background: transparent;
+        place-items: center;
+      }
+
+      .drawer-close::before,
+      .drawer-close::after {
+        position: absolute;
+        width: 24px;
+        height: 1.5px;
+        background: #000000;
+        content: '';
+      }
+
+      .drawer-close::before {
+        transform: rotate(45deg);
+      }
+
+      .drawer-close::after {
+        transform: rotate(-45deg);
+      }
+
+      .drawer-menu {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .drawer-menu a {
+        font-family: var(--font-display);
+        font-size: 52px;
+        line-height: 1.06;
+      }
+
+      .drawer-note,
+      .empty-bag {
+        font-size: 15px;
+        line-height: 1.45;
+      }
+
+      .empty-bag {
+        display: grid;
+        flex: 1;
+        place-items: center;
+        text-align: center;
+      }
+
+      .main-content {
+        position: relative;
+        z-index: 2;
+      }
+
+      .hero-scroll {
+        position: relative;
+        z-index: 10;
+        height: 500vh;
+        background: #000000;
+      }
+
+      .hero-sticky {
+        position: sticky;
+        top: 0;
+        display: flex;
+        height: 100vh;
+        min-height: 560px;
+        align-items: flex-end;
+        overflow: hidden;
+        padding: 48px;
+        background: #000000;
+      }
+
+      .hero-video,
+      .reveal-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .hero-video {
+        z-index: 1;
+      }
+
+      .video-overlay {
+        display: none;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 3;
+        width: min(700px, 100%);
+      }
+
+      .hero-title {
+        margin: 0;
+        color: #000000;
+        font-family: var(--font-display);
+        font-size: clamp(36px, 6vw, 72px);
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.05;
+      }
+
+      .hero-title-line {
+        display: block;
+        overflow: hidden;
+      }
+
+      .hero-title-line-inner,
+      .hero-char,
+      .stat-char,
+      .detail-word {
+        display: inline-block;
+      }
+
+      .hero-char {
+        will-change: opacity, transform, filter;
+      }
+
+      .capsule-button {
+        display: inline-flex;
+        min-height: 38px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 4px 4px 4px 18px;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 100px;
+        color: #000000;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0;
+        line-height: 1;
+        text-transform: uppercase;
+        transition: background 200ms ease, color 200ms ease;
+      }
+
+      .hero-cta {
+        margin-top: 10px;
+        will-change: opacity, transform;
+      }
+
+      .button-plus {
+        position: relative;
+        display: block;
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
+        background: #2e2e2e;
+        border-radius: 50%;
+        transition: background 200ms ease;
+      }
+
+      .button-plus::before,
+      .button-plus::after {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        background: #ffffff;
+        content: '';
+        transform: translate(-50%, -50%);
+      }
+
+      .button-plus::before {
+        width: 10px;
+        height: 1.5px;
+      }
+
+      .button-plus::after {
+        width: 1.5px;
+        height: 10px;
+      }
+
+      .capsule-button:hover,
+      .capsule-button:focus-visible {
+        background: #000000;
+        color: #ffffff;
+        outline: none;
+      }
+
+      .capsule-button:hover .button-plus,
+      .capsule-button:focus-visible .button-plus {
+        background: #ffffff;
+      }
+
+      .capsule-button:hover .button-plus::before,
+      .capsule-button:hover .button-plus::after,
+      .capsule-button:focus-visible .button-plus::before,
+      .capsule-button:focus-visible .button-plus::after {
+        background: #000000;
+      }
+
+      .awards-section {
+        position: relative;
+        z-index: 10;
+        height: 100vh;
+        min-height: 560px;
+        overflow: hidden;
+        background: #ffffff;
+        border-top: 1px solid #000000;
+        border-bottom: 1px solid #000000;
+      }
+
+      .awards-grid {
+        display: flex;
+        width: max-content;
+        height: 100%;
+        will-change: transform;
+      }
+
+      .product-card {
+        display: flex;
+        width: 33.333vw;
+        min-width: 360px;
+        height: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(24px, 4vh, 48px);
+        padding: clamp(40px, 8vh, 80px) 48px;
+        background: #ffffff;
+        border-right: 1px solid #000000;
+        text-align: center;
+      }
+
+      .product-image-wrap {
+        display: grid;
+        width: 85%;
+        max-width: 360px;
+        height: 280px;
+        place-items: center;
+      }
+
+      .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+
+      .product-card:hover .product-image,
+      .product-card:focus-visible .product-image {
+        transform: scale(1.045) rotate(-1deg);
+      }
+
+      .product-card:focus-visible {
+        outline: 2px solid #000000;
+        outline-offset: -8px;
+      }
+
+      .product-meta {
+        display: grid;
+        gap: 7px;
+      }
+
+      .product-name,
+      .product-price {
+        margin: 0;
+      }
+
+      .product-name {
+        font-size: 18px;
+        font-weight: 400;
+        letter-spacing: 0;
+      }
+
+      .product-price {
+        font-size: 16px;
+        font-weight: 500;
+        opacity: 0.6;
+      }
+
+      .video-scaling-wrapper {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        z-index: 4;
+        width: 0%;
+        overflow: hidden;
+        background: #000000;
+        pointer-events: none;
+        transform: translateX(-50%);
+        will-change: width;
+      }
+
+      .reveal-video {
+        top: 50%;
+        left: 50%;
+        width: 100vw;
+        height: 100vh;
+        transform: translate(-50%, -50%);
+      }
+
+      .craft-section {
+        position: relative;
+        z-index: 4;
+        display: grid;
+        grid-template-columns: 50% 50%;
+        background: #ffffff;
+        border-bottom: 1px solid #000000;
+      }
+
+      .craft-intro {
+        position: sticky;
+        top: 0;
+        display: flex;
+        height: 100vh;
+        min-height: 640px;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 48px 96px 48px 48px;
+      }
+
+      .craft-heading {
+        max-width: 520px;
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(32px, 4vw, 42px);
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.15;
+      }
+
+      .craft-copy {
+        display: grid;
+        max-width: 680px;
+        gap: 32px;
+      }
+
+      .craft-copy p {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.1;
+      }
+
+      .craft-cta {
+        align-self: flex-start;
+        border-color: #000000;
+      }
+
+      .stats-list {
+        border-left: 1px solid #000000;
+      }
+
+      .stat-card {
+        min-height: 45vh;
+        padding: 48px;
+        border-bottom: 1px solid #000000;
+      }
+
+      .stat-card:last-child {
+        border-bottom: 0;
+      }
+
+      .stomp-wrapper {
+        display: grid;
+      }
+
+      .stomp-stack {
+        overflow: hidden;
+      }
+
+      .heading-style-h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(46px, 5.5vw, 70px);
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 0.95;
+      }
+
+      .stomp-stack .heading-style-h1:first-child {
+        display: none;
+      }
+
+      .detail-paragraph {
+        max-width: 620px;
+        margin: 0;
+        padding-top: 42px;
+        font-size: 24px;
+        letter-spacing: 0;
+        line-height: 1.2;
+      }
+
+      .detail-word {
+        margin-right: 0.24em;
+      }
+
+      .card-subtext {
+        margin: 12px 0 0;
+        font-size: 13px;
+      }
+
+      .footer-spacer {
+        position: relative;
+        z-index: 0;
+        height: 420px;
+        background: transparent;
+        pointer-events: none;
+      }
+
+      .site-footer {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1.5fr;
+        gap: 48px;
+        padding: 80px 48px;
+        background: #ffffff;
+      }
+
+      .footer-column {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+      }
+
+      .footer-title,
+      .footer-link,
+      .credits,
+      .newsletter-copy {
+        font-size: 18px;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.35;
+      }
+
+      .footer-title {
+        margin: 0;
+      }
+
+      .footer-column > .footer-title,
+      .footer-column > .footer-link:first-child {
+        margin-bottom: 54px;
+      }
+
+      .credits,
+      .newsletter-copy {
+        margin: 0;
+      }
+
+      .credits-spacer {
+        display: block;
+        height: 1.35em;
+      }
+
+      .footer-links {
+        display: grid;
+        gap: 12px;
+      }
+
+      .footer-link {
+        width: fit-content;
+        transition: opacity 180ms ease;
+      }
+
+      .footer-link:hover {
+        opacity: 0.6;
+      }
+
+      .newsletter-copy {
+        max-width: 380px;
+        margin-bottom: 24px;
+      }
+
+      .newsletter-form {
+        display: flex;
+        width: 100%;
+        max-width: 440px;
+        min-height: 46px;
+        align-items: center;
+        padding: 6px 6px 6px 24px;
+        background: #f7f7f5;
+        border-radius: 100px;
+      }
+
+      .newsletter-form:focus-within {
+        box-shadow: 0 0 0 1px #000000;
+      }
+
+      .newsletter-form input {
+        min-width: 0;
+        flex: 1;
+        padding: 0 12px 0 0;
+        background: transparent;
+        border: 0;
+        font-size: 14px;
+        outline: none;
+      }
+
+      .newsletter-form .capsule-button {
+        flex: 0 0 auto;
+      }
+
+      @media (min-width: 769px) and (max-width: 1199px) {
+        .site-header {
+          top: 24px;
+          right: 24px;
+          left: 24px;
+        }
+
+        .header-nav {
+          gap: 100px;
+        }
+
+        .header-tools {
+          gap: 32px;
+        }
+
+        .hero-title {
+          font-size: 48px;
+        }
+
+        .product-card {
+          width: 50vw;
+        }
+
+        .craft-intro {
+          padding: 40px 32px;
+        }
+
+        .craft-heading {
+          font-size: 30px;
+        }
+
+        .craft-copy p,
+        .detail-paragraph {
+          font-size: 18px;
+        }
+
+        .heading-style-h1 {
+          font-size: 44px;
+        }
+
+        .site-footer {
+          grid-template-columns: 1fr 1fr;
+          padding: 64px 32px;
+        }
+
+        .footer-column:last-child {
+          grid-column: 1 / -1;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .site-header {
+          top: 16px;
+          right: 16px;
+          left: 16px;
+          height: 44px;
+        }
+
+        .logo-link,
+        .logo-mark {
+          width: 92px;
+        }
+
+        .header-nav,
+        .header-tools {
+          gap: 12px;
+        }
+
+        .header-nav > .nav-link,
+        .bag-button {
+          display: none;
+        }
+
+        .site-drawer {
+          padding: 28px 16px 24px;
+        }
+
+        .drawer-menu a {
+          font-size: 44px;
+        }
+
+        .hero-sticky {
+          min-height: 520px;
+          padding: 24px 16px 32px;
+        }
+
+        .hero-title {
+          font-size: 38px;
+        }
+
+        .capsule-button {
+          min-height: 44px;
+        }
+
+        .product-card {
+          width: 85vw;
+          min-width: 0;
+          padding: 56px 24px;
+        }
+
+        .product-image-wrap {
+          height: min(40vh, 280px);
+        }
+
+        .craft-section {
+          grid-template-columns: 1fr;
+        }
+
+        .craft-intro {
+          position: relative;
+          height: auto;
+          min-height: 0;
+          gap: 56px;
+          padding: 64px 16px;
+        }
+
+        .craft-heading {
+          font-size: 32px;
+        }
+
+        .craft-copy {
+          gap: 24px;
+        }
+
+        .craft-copy p,
+        .detail-paragraph {
+          font-size: 15px;
+          line-height: 1.28;
+        }
+
+        .craft-cta {
+          width: 100%;
+        }
+
+        .stats-list {
+          border-top: 1px solid #000000;
+          border-left: 0;
+        }
+
+        .stat-card {
+          display: flex;
+          min-height: 48vh;
+          flex-direction: column;
+          justify-content: space-between;
+          padding: 32px 16px;
+        }
+
+        .heading-style-h1 {
+          font-size: 34px;
+        }
+
+        .detail-paragraph {
+          padding-top: 56px;
+        }
+
+        .site-footer {
+          max-height: 100svh;
+          grid-template-columns: 1fr;
+          gap: 42px;
+          overflow-y: auto;
+          padding: 48px 16px;
+        }
+
+        .footer-column > .footer-title,
+        .footer-column > .footer-link:first-child {
+          margin-bottom: 22px;
+        }
+
+        .footer-title,
+        .footer-link,
+        .credits,
+        .newsletter-copy {
+          font-size: 16px;
+        }
+
+        .newsletter-form {
+          max-width: none;
+          padding-left: 18px;
+        }
+
+        .newsletter-form .capsule-button {
+          min-width: 44px;
+          padding-left: 13px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" aria-label="Primary navigation">
+      <a class="logo-link" href="#top" aria-label="OYLA home">
+        <svg class="logo-mark" viewBox="0 0 112 60" aria-hidden="true">
+          <ellipse cx="16" cy="30" rx="13" ry="19" fill="none" stroke="currentColor" stroke-width="2.2" />
+          <ellipse cx="16" cy="30" rx="7.2" ry="12.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <path d="M32 12h5l8 15 8-15h5L47.2 31.7V48h-4.5V31.7L32 12Z" />
+          <path d="M61 12h4.5v32H79v4H61V12Z" />
+          <path d="M91.5 12h4.2L109 48h-4.8l-3.1-8.8H86L82.8 48H78l13.5-36Zm-4 23.2h12.2l-6.1-17.1-6.1 17.1Z" />
+        </svg>
+      </a>
+      <nav class="header-nav" aria-label="Site links">
+        <a class="nav-link" href="#about">About</a>
+        <div class="header-tools">
+          <button class="menu-button" type="button" aria-label="Open menu" aria-controls="menu-drawer" aria-expanded="false">
+            <span></span><span></span>
+          </button>
+          <button class="bag-button" type="button" data-open-bag aria-controls="bag-drawer">[ Bag ]</button>
+        </div>
+      </nav>
+    </header>
+
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <aside class="site-drawer" id="menu-drawer" aria-hidden="true" aria-label="Menu">
+      <div class="drawer-head">
+        <span>Menu</span>
+        <button class="drawer-close" type="button" data-close-drawer aria-label="Close menu"></button>
+      </div>
+      <nav class="drawer-menu">
+        <a href="#top" data-close-drawer>Home</a>
+        <a href="#collection" data-close-drawer>Collection</a>
+        <a href="#about" data-close-drawer>Studio</a>
+        <a href="#footer" data-close-drawer>Contact</a>
+      </nav>
+      <p class="drawer-note">Handcrafted in Berlin since 2019.</p>
+    </aside>
+    <aside class="site-drawer" id="bag-drawer" aria-hidden="true" aria-label="Shopping bag">
+      <div class="drawer-head">
+        <span>Bag [0]</span>
+        <button class="drawer-close" type="button" data-close-drawer aria-label="Close bag"></button>
+      </div>
+      <p class="empty-bag">Your bag is empty.<br />Each OYLA piece is made in small batches.</p>
+      <a class="capsule-button" href="#collection" data-close-drawer>
+        View collection <span class="button-plus" aria-hidden="true"></span>
+      </a>
+    </aside>
+
+    <main class="main-content" id="main">
+      <section class="hero-scroll" id="top" aria-labelledby="hero-title">
+        <div class="hero-sticky">
+          <video
+            class="hero-video"
+            muted
+            playsinline
+            preload="auto"
+            poster="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260628_144408_92b74dc4-ca69-412a-acfd-304f9b29eb5e_min.webp"
+            aria-label="Close-up study of an OYLA ring"
+          >
+            <source
+              src="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260627_212146_743b92b3-40a3-46cb-988d-7bf716564ec3.mp4"
+              type="video/mp4"
+            />
+          </video>
+          <div class="video-overlay"></div>
+          <div class="hero-content">
+            <h1 class="hero-title" id="hero-title">
+              <span class="hero-title-line"><span class="hero-title-line-inner">MEASURED</span></span>
+              <span class="hero-title-line"><span class="hero-title-line-inner">PURITY</span></span>
+            </h1>
+            <button class="capsule-button hero-cta" type="button" data-scroll-footer>
+              Discover <span class="button-plus" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="awards-section" id="collection" aria-label="OYLA collection">
+        <div class="awards-grid">
+          <article class="product-card" tabindex="0">
+            <div class="product-image-wrap">
+              <img class="product-image" src="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260628_144408_92b74dc4-ca69-412a-acfd-304f9b29eb5e_min.webp" alt="Obsidian Coil ring" />
+            </div>
+            <div class="product-meta"><h2 class="product-name">Obsidian Coil</h2><p class="product-price">$480</p></div>
+          </article>
+          <article class="product-card" tabindex="0">
+            <div class="product-image-wrap">
+              <img class="product-image" src="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260628_145142_ed02063b-d983-47d2-b60b-4b4a5a3448bd_min.webp" alt="Void Arc ring" />
+            </div>
+            <div class="product-meta"><h2 class="product-name">Void Arc</h2><p class="product-price">$560</p></div>
+          </article>
+          <article class="product-card" tabindex="0">
+            <div class="product-image-wrap">
+              <img class="product-image" src="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260628_144747_f21bc119-e460-45be-a071-851291bd71c5_min.webp" alt="Onyx Hex ring" />
+            </div>
+            <div class="product-meta"><h2 class="product-name">Onyx Hex</h2><p class="product-price">$620</p></div>
+          </article>
+          <article class="product-card" tabindex="0">
+            <div class="product-image-wrap">
+              <img class="product-image" src="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260627_215521_100b78bd-d24a-4225-b2e8-5bb30d44af73_min.webp" alt="Shadow Sigil ring" />
+            </div>
+            <div class="product-meta"><h2 class="product-name">Shadow Sigil</h2><p class="product-price">$740</p></div>
+          </article>
+          <article class="product-card" tabindex="0">
+            <div class="product-image-wrap">
+              <img class="product-image" src="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260628_144408_92b74dc4-ca69-412a-acfd-304f9b29eb5e_min.webp" alt="Eclipse Band ring" />
+            </div>
+            <div class="product-meta"><h2 class="product-name">Eclipse Band</h2><p class="product-price">$820</p></div>
+          </article>
+          <article class="product-card" tabindex="0">
+            <div class="product-image-wrap">
+              <img class="product-image" src="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260628_145142_ed02063b-d983-47d2-b60b-4b4a5a3448bd_min.webp" alt="Matte Skull ring" />
+            </div>
+            <div class="product-meta"><h2 class="product-name">Matte Skull</h2><p class="product-price">$950</p></div>
+          </article>
+        </div>
+        <div class="video-scaling-wrapper" aria-hidden="true">
+          <video
+            class="reveal-video"
+            muted
+            playsinline
+            preload="auto"
+            poster="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260627_215521_100b78bd-d24a-4225-b2e8-5bb30d44af73_min.webp"
+          >
+            <source
+              src="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260628_122130_8b16d300-75cb-49f5-82ce-afd6b79c2d79.mp4"
+              type="video/mp4"
+            />
+          </video>
+        </div>
+      </section>
+
+      <section class="craft-section" id="about" aria-labelledby="craft-heading">
+        <div class="craft-intro">
+          <h2 class="craft-heading" id="craft-heading" data-fade-slide-in>Made Without Compromise</h2>
+          <div class="craft-copy">
+            <p data-fade-slide-in>Each ring is forged by a single pair of hands — no factory floor, no assembly line. The material is chosen first; the form follows its nature.</p>
+            <p data-fade-slide-in>We work in oxidized silver, blackened bronze, and raw brass. Weights are deliberate. Edges are left where they fall. Nothing is smoothed for comfort.</p>
+            <p data-fade-slide-in>OYLA exists for those who wear jewelry that means something. Not decoration — declaration. One piece at a time, made to last a lifetime.</p>
+          </div>
+          <a class="capsule-button craft-cta" href="#collection" data-fade-slide-in>
+            View collection <span class="button-plus" aria-hidden="true"></span>
+          </a>
+        </div>
+
+        <div class="stats-list">
+          <article class="stat-card">
+            <div class="stomp-wrapper">
+              <div class="stomp-stack stack-a"><h3 class="heading-style-h1">100%</h3><h3 class="heading-style-h1">100%</h3></div>
+              <div class="stomp-stack stack-b"><h3 class="heading-style-h1">Handmade</h3><h3 class="heading-style-h1">Handmade</h3></div>
+            </div>
+            <p class="detail-paragraph">Every ring crafted by a single artisan, start to finish</p>
+          </article>
+          <article class="stat-card">
+            <div class="stomp-wrapper">
+              <div class="stomp-stack stack-a"><h3 class="heading-style-h1">14–92g</h3><h3 class="heading-style-h1">14–92g</h3></div>
+              <div class="stomp-stack stack-b"><h3 class="heading-style-h1">Per piece</h3><h3 class="heading-style-h1">Per piece</h3></div>
+            </div>
+            <p class="detail-paragraph">Deliberate weight — each ring is a physical presence you feel</p>
+          </article>
+          <article class="stat-card">
+            <div class="stomp-wrapper">
+              <div class="stomp-stack stack-a"><h3 class="heading-style-h1">Sterling</h3><h3 class="heading-style-h1">Sterling</h3></div>
+              <div class="stomp-stack stack-b"><h3 class="heading-style-h1">&amp; Silver</h3><h3 class="heading-style-h1">&amp; Silver</h3></div>
+            </div>
+            <p class="detail-paragraph">Oxidized metals only — no plating, no compromise</p>
+          </article>
+          <article class="stat-card">
+            <div class="stomp-wrapper">
+              <div class="stomp-stack stack-a"><h3 class="heading-style-h1">Lifetime</h3><h3 class="heading-style-h1">Lifetime</h3></div>
+              <div class="stomp-stack stack-b"><h3 class="heading-style-h1">Guarantee</h3><h3 class="heading-style-h1">Guarantee</h3></div>
+            </div>
+            <p class="detail-paragraph">We stand behind every piece we make, forever</p>
+            <p class="card-subtext">Est. OYLA Studio, 2019.</p>
+          </article>
+        </div>
+      </section>
+
+      <div class="footer-spacer" aria-hidden="true"></div>
+    </main>
+
+    <footer class="site-footer" id="footer">
+      <div class="footer-column">
+        <a class="footer-link" href="#top">Sign in</a>
+        <p class="credits">
+          Handcrafted in small batches<br />OYLA Studio<span class="credits-spacer"></span>Based in Berlin<br />(c) OYLA 2026<br />All pieces are original designs.
+        </p>
+      </div>
+      <div class="footer-column">
+        <a class="footer-link" href="https://www.instagram.com" target="_blank" rel="noreferrer">Instagram</a>
+        <nav class="footer-links" aria-label="Legal links">
+          <a class="footer-link" href="#footer">Refund Policy</a>
+          <a class="footer-link" href="#footer">Privacy Policy</a>
+          <a class="footer-link" href="#footer">Terms of Service</a>
+        </nav>
+      </div>
+      <div class="footer-column">
+        <h2 class="footer-title">Newsletter</h2>
+        <p class="newsletter-copy">Join our list. Be first to know new drops. 10% off your first order.</p>
+        <form class="newsletter-form">
+          <label class="skip-link" for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="Email" autocomplete="email" required />
+          <button class="capsule-button" type="submit">
+            Subscribe <span class="button-plus" aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+    </footer>
+
+    <script
+      src="./vendor/gsap.min.js"
+      onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js'"
+    ></script>
+    <script
+      src="./vendor/ScrollTrigger.min.js"
+      onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js'"
+    ></script>
+    <script>
+      (() => {
+        const heroVideo = document.querySelector('.hero-video');
+        const revealVideo = document.querySelector('.reveal-video');
+        const heroSection = document.querySelector('.hero-scroll');
+        const heroChars = [];
+        let heroTargetTime = 0;
+        let heroCurrentTime = 0;
+        let revealTargetTime = 0;
+        let revealCurrentTime = 0;
+        let revealProgress = 0;
+        let animationContext;
+        let resizeTimer;
+        let lastWidth = window.innerWidth;
+        let initialized = false;
+
+        const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+
+        function splitCharacters(element, className) {
+          const text = element.textContent;
+          element.textContent = '';
+          [...text].forEach((character) => {
+            const span = document.createElement('span');
+            span.className = className;
+            span.textContent = character === ' ' ? '\u00a0' : character;
+            element.appendChild(span);
+          });
+        }
+
+        function splitWords(element) {
+          const words = element.textContent.trim().split(/\s+/);
+          element.textContent = '';
+          words.forEach((word) => {
+            const span = document.createElement('span');
+            span.className = 'detail-word';
+            span.textContent = word;
+            element.appendChild(span);
+          });
+        }
+
+        document.querySelectorAll('.hero-title-line-inner').forEach((line) => splitCharacters(line, 'hero-char'));
+        document.querySelectorAll('.stomp-stack .heading-style-h1:last-child').forEach((heading) => splitCharacters(heading, 'stat-char'));
+        document.querySelectorAll('.detail-paragraph').forEach(splitWords);
+        heroChars.push(...document.querySelectorAll('.hero-char'));
+
+        function updateFooterSpacer() {
+          const footer = document.querySelector('.site-footer');
+          const spacer = document.querySelector('.footer-spacer');
+          spacer.style.height = `${footer.getBoundingClientRect().height}px`;
+        }
+
+        function scrubVideo(video, targetGetter, currentGetter, currentSetter) {
+          const tick = () => {
+            const targetTime = targetGetter();
+            const currentTime = currentGetter() + (targetTime - currentGetter()) * 0.08;
+            currentSetter(currentTime);
+
+            if (
+              Number.isFinite(video.duration) &&
+              !video.seeking &&
+              Math.abs(video.currentTime - currentTime) > 0.01
+            ) {
+              video.currentTime = clamp(currentTime, 0, Math.max(0, video.duration - 0.04));
+            }
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+
+        scrubVideo(heroVideo, () => heroTargetTime, () => heroCurrentTime, (value) => { heroCurrentTime = value; });
+        scrubVideo(revealVideo, () => revealTargetTime, () => revealCurrentTime, (value) => { revealCurrentTime = value; });
+
+        function updateHeroExit(progress) {
+          const exitProgress = clamp((progress - 0.8) / 0.2);
+          heroChars.forEach((character, index) => {
+            const stagger = (index / Math.max(1, heroChars.length - 1)) * 0.24;
+            const local = clamp((exitProgress - stagger) / 0.76);
+            const eased = 1 - Math.pow(1 - local, 3);
+            character.style.opacity = 1 - eased;
+            character.style.filter = `blur(${eased * 8}px)`;
+            character.style.transform = `translateY(${-eased * 26}px)`;
+          });
+
+          const buttonProgress = Math.pow(exitProgress, 4);
+          const button = document.querySelector('.hero-cta');
+          button.style.opacity = 1 - buttonProgress;
+          button.style.transform = `translateY(${-buttonProgress * 20}px)`;
+        }
+
+        function setupAnimations() {
+          if (!window.gsap || !window.ScrollTrigger) return;
+
+          gsap.registerPlugin(ScrollTrigger);
+          animationContext = gsap.context(() => {
+            gsap.from('.hero-title-line-inner', {
+              yPercent: 110,
+              duration: 1.15,
+              stagger: 0.1,
+              ease: 'power3.out',
+              onComplete: () => gsap.set('.hero-title-line-inner', { clearProps: 'transform' }),
+            });
+            gsap.from('.hero-cta', { autoAlpha: 0, y: 12, duration: 0.8, delay: 0.35, ease: 'power2.out' });
+
+            ScrollTrigger.create({
+              trigger: heroSection,
+              start: 'top top',
+              end: 'bottom bottom',
+              onUpdate: (self) => {
+                heroTargetTime = Number.isFinite(heroVideo.duration) ? heroVideo.duration * self.progress : 0;
+                updateHeroExit(self.progress);
+              },
+            });
+
+            const awardsSection = document.querySelector('.awards-section');
+            const awardsGrid = document.querySelector('.awards-grid');
+            const videoWrapper = document.querySelector('.video-scaling-wrapper');
+            const horizontalDistance = Math.max(0, awardsGrid.scrollWidth - window.innerWidth);
+            const horizontalDuration = Math.max(1, horizontalDistance / window.innerWidth);
+            const awardsTimeline = gsap.timeline({
+              scrollTrigger: {
+                trigger: awardsSection,
+                start: 'top top',
+                end: `+=${horizontalDistance + window.innerHeight}`,
+                scrub: true,
+                pin: true,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+              },
+            });
+
+            awardsTimeline
+              .to(awardsGrid, { x: -horizontalDistance, duration: horizontalDuration, ease: 'none' })
+              .to(videoWrapper, {
+                width: '100%',
+                duration: 1,
+                ease: 'none',
+                onUpdate() {
+                  revealProgress = this.progress();
+                  revealTargetTime = Number.isFinite(revealVideo.duration) ? revealVideo.duration * revealProgress : 0;
+                  videoWrapper.style.pointerEvents = revealProgress > 0.98 ? 'auto' : 'none';
+                },
+              });
+
+            gsap.from('[data-fade-slide-in]', {
+              autoAlpha: 0,
+              y: 20,
+              stagger: 0.15,
+              duration: 0.8,
+              ease: 'power2.out',
+              immediateRender: false,
+              clearProps: 'opacity,visibility,transform',
+              scrollTrigger: {
+                trigger: '.craft-section',
+                start: 'top 72%',
+                once: true,
+              },
+            });
+
+            ScrollTrigger.create({
+              trigger: '.craft-section',
+              start: 'top top',
+              end: 'bottom top',
+              onToggle: (self) => document.querySelector('.site-header').classList.toggle('is-over-copy', self.isActive),
+            });
+
+            document.querySelectorAll('.stat-card').forEach((card) => {
+              gsap.from(card.querySelectorAll('.stat-char'), {
+                yPercent: 110,
+                autoAlpha: 0,
+                duration: 0.65,
+                stagger: 0.025,
+                ease: 'power3.out',
+                immediateRender: false,
+                clearProps: 'opacity,visibility,transform',
+                scrollTrigger: { trigger: card, start: 'top 76%', once: true },
+              });
+              gsap.from(card.querySelectorAll('.detail-word'), {
+                y: 12,
+                autoAlpha: 0,
+                duration: 0.45,
+                stagger: 0.025,
+                ease: 'power2.out',
+                immediateRender: false,
+                clearProps: 'opacity,visibility,transform',
+                scrollTrigger: { trigger: card, start: 'top 68%', once: true },
+              });
+            });
+          });
+
+          ScrollTrigger.refresh();
+        }
+
+        function openDrawer(drawer) {
+          closeDrawers();
+          drawer.classList.add('is-open');
+          drawer.setAttribute('aria-hidden', 'false');
+          document.querySelector('.drawer-backdrop').classList.add('is-open');
+          document.body.classList.add('drawer-open');
+          if (drawer.id === 'menu-drawer') document.querySelector('.menu-button').setAttribute('aria-expanded', 'true');
+          drawer.querySelector('.drawer-close').focus();
+        }
+
+        function closeDrawers() {
+          document.querySelectorAll('.site-drawer').forEach((drawer) => {
+            drawer.classList.remove('is-open');
+            drawer.setAttribute('aria-hidden', 'true');
+          });
+          document.querySelector('.drawer-backdrop').classList.remove('is-open');
+          document.querySelector('.menu-button').setAttribute('aria-expanded', 'false');
+          document.body.classList.remove('drawer-open');
+        }
+
+        document.querySelector('.menu-button').addEventListener('click', () => openDrawer(document.querySelector('#menu-drawer')));
+        document.querySelector('[data-open-bag]').addEventListener('click', () => openDrawer(document.querySelector('#bag-drawer')));
+        document.querySelectorAll('[data-close-drawer]').forEach((element) => element.addEventListener('click', closeDrawers));
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDrawers(); });
+
+        document.querySelector('[data-scroll-footer]').addEventListener('click', () => {
+          document.querySelector('.footer-spacer').scrollIntoView({ behavior: 'smooth', block: 'end' });
+        });
+
+        document.querySelector('.newsletter-form').addEventListener('submit', (event) => {
+          event.preventDefault();
+          alert("You're on the list. Welcome.");
+          event.currentTarget.reset();
+        });
+
+        async function refreshVideo(video, endpoint) {
+          if (!location.protocol.startsWith('http')) return;
+          try {
+            const response = await fetch(endpoint);
+            const data = await response.json();
+            if (data.success && data.url && data.url !== video.currentSrc) {
+              video.src = data.url;
+              video.load();
+            }
+          } catch (_error) {
+            // The hardcoded CloudFront source remains active when the share endpoint is unavailable.
+          }
+        }
+
+        function initialize() {
+          if (initialized) return;
+          if (!window.gsap || !window.ScrollTrigger) {
+            window.setTimeout(initialize, 150);
+            return;
+          }
+          initialized = true;
+          updateFooterSpacer();
+          setupAnimations();
+          refreshVideo(heroVideo, '/api/higgsfield-video');
+          refreshVideo(revealVideo, '/api/higgsfield-video?url=https%3A%2F%2Fhiggsfield.ai%2Fs%2FiK6bYyCxd0I');
+        }
+
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            updateFooterSpacer();
+            if (Math.abs(window.innerWidth - lastWidth) > 60) {
+              lastWidth = window.innerWidth;
+              if (animationContext) animationContext.revert();
+              revealProgress = 0;
+              revealTargetTime = 0;
+              setupAnimations();
+            } else if (window.ScrollTrigger) {
+              ScrollTrigger.refresh();
+            }
+          }, 200);
+        });
+
+        const fontReady = document.fonts?.ready || Promise.resolve();
+        Promise.race([fontReady, new Promise((resolve) => window.setTimeout(resolve, 1500))]).then(initialize);
+        window.addEventListener('load', initialize, { once: true });
+      })();
+    </script>
   </body>
 </html>
